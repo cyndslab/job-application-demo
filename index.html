@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Application Site (demo)</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f5f7;color:#1d2329}
+.banner{background:#fff8d6;color:#5c4a00;font-size:11px;padding:6px 10px;border-bottom:1px solid #e8d98a}
+.wrap{max-width:440px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:6px 0 4px}h2{font-size:17px;margin:4px 0 10px}
+.sub{color:#5a6570;font-size:13px;margin-bottom:12px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.role{display:block;width:100%;text-align:left;border:2px solid #d5dbe1;background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;font-size:15px}
+.role b{display:block;font-size:16px;margin-bottom:3px}.role span{color:#5a6570;font-size:12.5px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=email],input[type=url],input[type=tel],textarea{width:100%;padding:10px;border:1px solid #c9d1d8;border-radius:8px;font-size:15px}
+textarea{min-height:120px}
+.q{font-size:14px;margin:10px 0 6px}.yn{display:flex;gap:8px}.yn button{flex:1;padding:9px;border-radius:8px;border:1px solid #c9d1d8;background:#fff;font-size:14px}
+.yn button.on{background:#2f6f4f;color:#fff;border-color:#2f6f4f}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:#2f6f4f;color:#fff;font-size:16px;font-weight:600;margin-top:14px}
+.note{font-size:12px;color:#5a6570;margin-top:8px}.err{color:#b42318;font-size:13px;margin-top:6px}
+.timer{position:sticky;top:0;background:#1d2329;color:#fff;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:14px;z-index:5}
+.timer b{font-size:22px;font-variant-numeric:tabular-nums}
+.step{font-size:12px;color:#2f6f4f;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.hide{display:none}.ok{font-size:44px;text-align:center}
+
+html,body{height:100%}body{overflow:hidden;overscroll-behavior:none}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative}
+.top{flex:0 0 auto;position:sticky;top:0;z-index:20;height:44px;display:flex;align-items:center;justify-content:center;padding:0 14px;background:#fff;border-bottom:1px solid #e2e7ec;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.top-t{font-size:14px;font-weight:700;letter-spacing:.01em;color:#1d2329}
+.main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative}
+.wrap{padding-bottom:100px;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.role{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.role:hover{border-color:#2f6f4f;box-shadow:0 2px 8px rgba(47,111,79,.12)}.role:active{transform:scale(.99)}
+.timer{top:0}
+.rolebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px}
+.rolebar .step{min-width:0}
+.chg{flex:0 0 auto;border:1px solid #2f6f4f;background:#fff;color:#2f6f4f;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit}
+.chg:hover{background:#eef6f1}.chg:active{transform:scale(.98)}
+.backrow{margin:0 0 2px}.backnote{font-size:12px;color:#5a6570;margin:4px 0 10px}
+.run{background:#eef6f1;border:1px solid #cfe5d8;color:#1d4a33;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.4;margin:0 0 10px}.run b{font-variant-numeric:tabular-nums}
+.mdl{position:fixed;inset:0;z-index:50;background:rgba(29,35,41,.45);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.mdl.on{opacity:1;pointer-events:auto}.mdl .box{background:#fff;border-radius:14px;padding:18px;max-width:380px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+.mdl p{margin:0 0 4px;font-size:15px;line-height:1.4}.mdl .btn{margin-top:10px}.mdl .btn.alt{background:#fff;color:#1d2329;border:1px solid #c9d1d8}
+@media (prefers-reduced-motion:reduce){.mdl{transition:none}}
+.tbody{position:relative}
+.tbody .tin{transition:filter .35s ease,opacity .35s ease}
+.tbody.lock .tin{filter:blur(6px);opacity:.55;pointer-events:none;user-select:none;-webkit-user-select:none}
+.ph{height:12px;border-radius:6px;background:#d9dfe5;margin:0 0 10px}.ph.s{width:60%}
+.gate{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-start;justify-content:center;padding:28px 6px 0;opacity:1;transition:opacity .3s ease}
+.tbody:not(.lock) .gate{opacity:0;pointer-events:none}
+.gate .box{background:#fff;border-radius:14px;padding:18px;max-width:380px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.18);text-align:center}
+.gate .gi{font-size:30px;line-height:1;margin-bottom:6px}.gate p{margin:0 0 6px;font-size:15px;line-height:1.45}
+.gate .btn{margin-top:12px}.gate .btn.alt{background:#fff;color:#1d2329;border:1px solid #c9d1d8;margin-top:8px}
+.vq{margin:6px 0 6px 0;padding-left:20px}.vq li{margin:2px 0}
+.lnk{background:none;border:0;padding:0;margin-top:12px;color:#2f6f4f;font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer;font-family:inherit}
+.tq.hl{background:#fff8d6;border-radius:8px;box-shadow:0 0 0 6px #fff8d6;transition:background .4s,box-shadow .4s}
+@media (prefers-reduced-motion:reduce){.tbody .tin,.gate{transition:none}}
+section.out{opacity:0;transform:translateX(-14px);transition:opacity 90ms ease-in,transform 90ms ease-in}
+section.in{opacity:0;transform:translateX(22px)}
+section.in.go{opacity:1;transform:none;transition:opacity 220ms cubic-bezier(.2,.7,.2,1),transform 220ms cubic-bezier(.2,.7,.2,1)}
+.sk{position:absolute;inset:0;z-index:10;background:#f3f5f7;padding:14px;transition:opacity .2s ease-out;animation:skoff 0s 2.5s forwards}
+.sk div{max-width:412px;margin:0 auto 12px;border-radius:12px;background:linear-gradient(90deg,#e6eaee 25%,#f1f4f6 50%,#e6eaee 75%);background-size:200% 100%;animation:shim 1.1s linear infinite}
+.sk .s1{height:24px;width:62%;margin-left:max(0px,calc(50% - 206px));border-radius:6px}.sk .s2{height:52px}.sk .s3{height:74px}
+.app.ready .sk{opacity:0;pointer-events:none}
+.app.boot section:not(.hide)>*{animation:rise .34s cubic-bezier(.2,.7,.2,1) both}
+.app.boot section:not(.hide)>*:nth-child(2){animation-delay:40ms}.app.boot section:not(.hide)>*:nth-child(3){animation-delay:80ms}
+.app.boot section:not(.hide)>*:nth-child(4){animation-delay:120ms}.app.boot section:not(.hide)>*:nth-child(5){animation-delay:160ms}
+.app.boot section:not(.hide)>*:nth-child(n+6){animation-delay:200ms}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes shim{to{background-position:-200% 0}}
+@keyframes skoff{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){section.out,section.in,section.in.go{transition:none;transform:none;opacity:1}
+ .app.boot section:not(.hide)>*{animation:none}.sk div{animation:none}.sk{transition:none}}
+.demo{flex:0 0 auto;background:#fff8d6;color:#5c4a00;font-size:12px;line-height:1.35;padding:7px 12px;border-bottom:1px solid #e8d98a;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.demo a{color:#5c4a00;font-weight:700;white-space:nowrap}
+.fill{display:block;width:100%;margin:0 0 10px;padding:10px;border:1px dashed #2f6f4f;border-radius:10px;background:#eef6f1;color:#1d4a33;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.res{text-align:left;font-size:13.5px;line-height:1.45}.res table{width:100%;border-collapse:collapse;margin:6px 0 4px}
+.res td{padding:5px 4px;border-bottom:1px solid #e8ecef;vertical-align:top}.res td:first-child{color:#5a6570;width:44%}
+.again{margin-top:10px}
+</style></head><body>
+<div class="app boot" id="app"><div class="demo"><span><b>Demo copy.</b> Sample data only. Nothing you enter is sent or saved.</span><a href="https://cyndslab.github.io/#application-site">&larr; Back to portfolio</a></div><header class="top"><span class="top-t">Remote Team Application</span></header><main class="main" id="main"><div class="sk" id="sk" aria-hidden="true"><div class="s1"></div><div class="s2"></div><div class="s3"></div><div class="s3"></div><div class="s3"></div></div>
+<div class="wrap">
+
+<!-- 1 role pick -->
+<section id="s-role">
+<h1>Join our remote team</h1>
+<div class="sub">Full time, remote, Monday to Friday, US business hours (8 working hours plus a 30 minute break). Pick one role to start. About 25 minutes in total.</div>
+<button class="role" data-role="smm"><b>Social Media Manager</b><span>Plan, design and post for Facebook, Instagram, LinkedIn, X and YouTube.</span></button>
+<button class="role" data-role="li"><b>LinkedIn Marketing</b><span>Run company pages: weekly articles, engagement, graphics, competitor notes.</span></button>
+<button class="role" data-role="ops"><b>Executive Assistant</b><span>Inbox, calendar, vendor follow ups, documents and trackers.</span></button>
+<div class="note">AI helps review your answers and how they were entered. A person makes the final decision.</div>
+</section>
+
+<!-- 2 terms + details -->
+<section id="s-form" class="hide">
+<div class="rolebar"><div class="step" id="f-step">Step 1 of 2 · Social Media Manager</div><button type="button" class="chg" id="chg-f">&larr; Change position</button></div>
+<div class="run hide" id="f-run">Your work task has started. The timer keeps running: <b id="f-clock">15:00</b> left. Your task answer is saved. Press <b>Back to work task</b> at the bottom when ready.</div>
+<h2>The basics</h2>
+<button type="button" class="fill" id="demo-fill">Demo: fill Step 1 with sample answers and files</button>
+<div class="card" id="terms">
+<div class="q"><b>Please answer Yes or No.</b> Any No ends the application here.</div>
+</div>
+<div class="card">
+<label>Full name</label><input type="text" id="name">
+<label>Email</label><input type="email" id="email">
+<label>WhatsApp number</label><input type="tel" id="phone">
+<label id="yrs-l">Years of experience in this kind of work</label><input type="text" id="yrs" placeholder="e.g. 3">
+<label>Tools you use well</label><input type="text" id="tools" placeholder="e.g. Canva">
+<label>Resume (PDF or Word, up to 10 MB)</label><input type="file" id="cv" accept=".pdf,.doc,.docx">
+<div class="note" id="vn-prompt"><b>Voice note (required):</b> Please record a 1 minute voice note in English. Tell us:<ol class="vq"><li>Your name and where you're based</li><li>Your most recent work experience and what you did day to day</li><li>Why you're a good fit for the role you picked</li><li>How you handle a task when the instructions aren't clear</li></ol>Our hiring team listens to it to hear your spoken English and how clearly you communicate.</div>
+<label>Voice note (required)</label><input type="file" id="vn" accept="audio/*,.m4a,.mp3,.wav,.ogg">
+<div class="note">Record it on your phone, then upload it here. m4a, mp3, wav or ogg, up to 10 MB.</div>
+<div id="pf-wrap"><label>Portfolio link</label><input type="url" id="pf" placeholder="https://"></div>
+<div class="err" id="f-err"></div>
+<div class="note"><b>Your data:</b> we ask only for what we need to review your application. Never send ID numbers, bank details or your home address here. Your resume and voice note stay in one private hiring account, are never shared by a public link, and only named people on the hiring team can open them. Resumes and voice notes of people not selected are deleted 90 days after that decision, and never later than 180 days after applying. If no decision is made, files are deleted 180 days after applying.</div>
+</div>
+<button class="btn" id="to-task">Next: short work task</button>
+</section>
+
+<!-- ended -->
+<section id="s-ended" class="hide"><div class="card" style="text-align:center"><h2>Thank you for your interest</h2><p>These terms are needed for this role, so the application ends here. We wish you all the best.</p><button type="button" class="lnk" id="undo-no">Change my answer</button></div></section>
+
+<!-- 3 task intro / timed -->
+<section id="s-task" class="hide">
+<div class="rolebar"><div class="step" id="t-step">Step 2 of 2 · Work task</div><button type="button" class="chg" id="chg-t">&larr; Change position</button></div>
+<div class="backrow"><button type="button" class="chg" id="back-t">&larr; Back to Step 1</button></div>
+<div class="backnote" id="t-backnote">Your details and answer stay. The timer keeps running while you are on Step 1.</div>
+<div class="tbody lock" id="t-body"><div class="tin" id="t-in" aria-hidden="true">
+<div class="timer"><span>Time left</span><b id="clock">15:00</b></div>
+<div class="card"><div id="t-brief"></div></div>
+<div class="card"><label>Your answer</label><textarea id="ans" placeholder="Type here" disabled></textarea><div class="note" id="wc">0 words</div></div>
+<button class="btn" id="submit" disabled>Submit application</button>
+<div class="note">When the timer reaches 0 your answer is sent as it is. Late or short answers are still read by a person.</div>
+</div>
+<div class="gate" id="gate" role="dialog" aria-labelledby="gate-t"><div class="box"><div class="gi" aria-hidden="true">&#9201;</div><p id="gate-t"><b>This task is timed.</b></p><p>You will have <b id="gate-n">15</b> minutes once you start. Make sure you have time to finish in one go.</p><button type="button" class="btn" id="gate-go">Start task</button><button type="button" class="btn alt" id="gate-back">&larr; Back</button><div class="err" id="gate-err"></div></div></div>
+</div>
+</section>
+
+<!-- 4 done -->
+<section id="s-done" class="hide">
+<div class="card" style="text-align:center"><div class="ok">✓</div><h2>Application received</h2>
+<p>Thank you, <span id="d-name"></span>. This is where the applicant would get a copy by email.</p>
+<p class="sub">AI helps review your answers and how they were entered. A person makes the final decision. If you are selected, we will contact you about a 1 week paid trial on real work. There are no interviews.</p></div>
+<div class="card res" id="d-res"></div>
+<button type="button" class="btn alt again" id="d-again" style="background:#fff;color:#1d2329;border:1px solid #c9d1d8">Start the demo again</button>
+</section>
+</div></main>
+<div class="mdl" id="mdl" role="dialog" aria-modal="true" aria-labelledby="mdl-t"><div class="box"><p id="mdl-t"><b>Change position?</b></p><p class="sub">Your work task timer is running. Your details stay, but this task ends and you start a new one for the new position.</p><button type="button" class="btn" id="mdl-stay">Keep working on this task</button><button type="button" class="btn alt" id="mdl-go">Change position</button></div></div>
+</div>
+<script>
+// DEMO: no server. The same calls are answered in the page, so nothing is ever sent or saved.
+var DEMO_TASK={
+ smm:'<p><b>Task (sample).</b> Brand A is opening a new warehouse next week. Using only the notes below, write one Facebook post and one LinkedIn post.</p><ul class="vq"><li>Opening day: next Monday</li><li>40 new local jobs</li><li>Tour for local schools in spring</li></ul><p>Keep each post under 80 words. Plain words, no hashtags beyond two.</p>',
+ li:'<p><b>Task (sample).</b> Write the opening 120 words of a LinkedIn article for Brand B about why small suppliers should plan their deliveries one week ahead.</p><p>Write for busy managers. One clear idea, one short example, no jargon.</p>',
+ ops:'<p><b>Task (sample).</b> Your manager is travelling and gets these three emails at once:</p><ul class="vq"><li>A vendor asks to move Friday\'s delivery to Monday</li><li>A client wants a call tomorrow at 9:00 AM</li><li>Finance needs a signed form by end of day</li></ul><p>Write a short note to your manager: what you will handle, what needs them, and in what order.</p>'};
+function demoRun(fn,args,ok){setTimeout(function(){var r=null;
+ if(fn==='uploadResume')r={id:'demo-resume'};
+ else if(fn==='uploadVoice')r={id:'demo-voice'};
+ else if(fn==='startTask')r={token:'demo',task:DEMO_TASK[args[0]]||DEMO_TASK.smm,min:15};
+ else if(fn==='submitApplication')r={demo:true};
+ if(ok)ok(r)},450)}
+(function(){function mk(ok,fail){return new Proxy({},{get:function(_,k){
+  if(k==='withSuccessHandler')return function(f){return mk(f,fail)};
+  if(k==='withFailureHandler')return function(f){return mk(ok,f)};
+  return function(){demoRun(k,[].slice.call(arguments),ok)}}})}
+ window.google={script:{run:mk(null,null)}}})();
+var T=['Can you work US business hours, Monday to Friday? That is 8 working hours plus a 30 minute break.','Pay is based on experience and paid every 2 weeks. Is that OK?','Are you OK with a 1 week paid trial on real work, with no interviews?','A time tracking app must run during all working hours (it is used for payroll). It takes screenshots and tracks mouse and keyboard activity only. The camera is never used. Do you agree?','Will you use Discord and WhatsApp for team chat?','Do you agree to keep all work and company information confidential?'];
+var ROLES={
+ smm:{n:'Social Media Manager',pf:true,yrs:'Years of experience as a social media manager',tools:'e.g. Canva, Meta Business Suite, CapCut',terms:T},
+ li:{n:'LinkedIn Marketing',pf:true,yrs:'Years of experience in LinkedIn or business content marketing',tools:'e.g. LinkedIn, Canva, WordPress, Google Docs',terms:T},
+ ops:{n:'Executive Assistant',pf:false,yrs:'Years of experience as an administrative or virtual assistant',tools:'e.g. Google Workspace, Sheets, Gmail',terms:T}
+};
+var role,ans={},t0,timer,pastes=0,token=null,taskHtml='',resumeId=null,voiceId=null,busy=false,sent=false;
+// entry notes per written answer (for the hiring team)
+var entry={tools:{pastes:0,secs:0,a:0,b:0},answer:{pastes:0,secs:0,a:0,b:0}};
+function track(id,k){var el=document.getElementById(id),e=entry[k];
+ el.addEventListener('paste',function(){e.pastes++});
+ el.addEventListener('input',function(){var n=Date.now();if(!e.a)e.a=n;e.b=n;e.secs=Math.round((e.b-e.a)/1000)})}
+track('tools','tools');track('ans','answer');
+function show(id){var n=document.getElementById(id),m=document.getElementById('main'),all=document.querySelectorAll('section'),cur=null;
+ all.forEach(s=>{if(!s.classList.contains('hide'))cur=s});
+ var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function swap(){all.forEach(s=>{s.classList.add('hide');s.classList.remove('out','in','go')});n.classList.remove('hide');m.scrollTop=0;window.scrollTo(0,0);
+  if(rm)return;n.classList.add('in');void n.offsetWidth;n.classList.add('go');setTimeout(function(){n.classList.remove('in','go')},260)}
+ if(rm||!cur||cur===n)return swap();cur.classList.add('out');setTimeout(swap,90)}
+document.querySelectorAll('.role').forEach(b=>b.onclick=()=>pick(b.dataset.role));
+// v10g: a No on a required term ends the application here, on the device only. Nothing is sent or saved.
+var noAt=null;function endAtNo(i){noAt=Number(i);delete ans[i];if(running())leaveTask();err('');show('s-ended')}
+document.getElementById('undo-no').onclick=function(){var i=noAt;sync();show('s-form');
+ setTimeout(function(){var q=document.querySelectorAll('#terms .tq')[i];if(!q)return;q.querySelectorAll('.yn button').forEach(x=>x.classList.remove('on'));
+  q.scrollIntoView({block:'center'});q.classList.add('hl');var y=q.querySelector('button[data-v="y"]');try{y.focus({preventScroll:true})}catch(e){}
+  setTimeout(function(){q.classList.remove('hl')},2500)},300)};
+function pick(r,q){role=r;if(!q)ensure(1);var R=ROLES[r];document.getElementById('f-step').textContent='Step 1 of 2 · '+R.n;
+ document.getElementById('pf-wrap').style.display=R.pf?'block':'none';
+ document.getElementById('yrs-l').textContent=R.yrs;document.getElementById('tools').placeholder=R.tools;
+ var t=document.getElementById('terms');t.querySelectorAll('.tq').forEach(e=>e.remove());
+ R.terms.forEach((q,i)=>{var d=document.createElement('div');d.className='tq';d.innerHTML='<div class="q">'+q+'</div><div class="yn"><button data-i="'+i+'" data-v="y"'+(ans[i]=='y'?' class="on"':'')+'>Yes</button><button data-i="'+i+'" data-v="n">No</button></div>';t.appendChild(d)});
+ t.querySelectorAll('.yn button').forEach(b=>b.onclick=()=>{if(b.dataset.v=='n'){endAtNo(b.dataset.i);return}ans[b.dataset.i]='y';b.classList.add('on')});
+ if(!q){sync();show('s-form')}}
+// moving back: "Back to Step 1" on Step 2 keeps everything (timer keeps running); "Change position" goes to the role list.
+// browser/phone Back: Step 2 to Step 1, Step 1 to the role list. Details stay.
+var depth=0,ignorePop=false,HW=(function(){try{if(window.parent!==window&&window.parent.location.href)return window.parent}catch(e){}return window})();
+function cur(){var c=null;document.querySelectorAll('section').forEach(s=>{if(!s.classList.contains('hide'))c=s.id});return c}
+function push(){try{HW.history.pushState({va:depth+1},'');depth++;return true}catch(e){return false}}
+function ensure(n){while(depth<n){if(!push())break}}
+function running(){return !!token&&!sent}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function sync(){var on=running();document.getElementById('f-run').classList.toggle('hide',!on);if(!busy)document.getElementById('to-task').textContent=on?'Back to work task':'Next: short work task'}
+function ask(yes,no){var m=document.getElementById('mdl');m.classList.add('on');
+ document.getElementById('mdl-stay').onclick=function(){m.classList.remove('on');if(no)no()};
+ document.getElementById('mdl-go').onclick=function(){m.classList.remove('on');yes()};document.getElementById('mdl-stay').focus()}
+var PH='<div class="ph"></div><div class="ph"></div><div class="ph s"></div><div class="ph"></div><div class="ph s"></div>',TMIN=15;
+function lock(){var g=k=>document.getElementById(k);g('t-brief').innerHTML=PH;g('t-body').classList.add('lock');g('t-in').setAttribute('aria-hidden','true');
+ g('ans').disabled=true;g('submit').disabled=true;g('gate-n').textContent=TMIN;g('clock').textContent=fmt(TMIN*60);g('gate-err').textContent='';
+ var b=g('gate-go');b.disabled=false;b.textContent='Start task';g('t-backnote').classList.add('hide')}
+function unlock(){var g=k=>document.getElementById(k);g('t-body').classList.remove('lock');g('t-in').removeAttribute('aria-hidden');
+ g('ans').disabled=false;g('submit').disabled=false;g('t-backnote').classList.remove('hide')}
+function gateTask(){var R=ROLES[role];document.getElementById('t-step').textContent='Step 2 of 2 · '+R.n;lock();goTask()}
+function leaveTask(){clearInterval(timer);token=null;taskHtml='';document.getElementById('ans').value='';document.getElementById('wc').textContent='0 words';
+ pastes=0;var e=entry.answer;e.pastes=0;e.secs=0;e.a=0;e.b=0;document.getElementById('clock').textContent='15:00';document.getElementById('f-clock').textContent='15:00';lock();sync()}
+function toRoles(){if(running())leaveTask();err('');show('s-role')}
+function toForm(){err('');sync();show('s-form')}
+function goTask(){show('s-task');ensure(2)}
+function chg(){var c=cur();if(sent||(c!=='s-form'&&c!=='s-task'))return;if(c==='s-form'&&busy)return;if(running())ask(toRoles);else toRoles()}
+var tEnd,W=window.__va||(window.__va={});
+function snap(){var g=k=>document.getElementById(k);W.s={scr:cur(),role:role,ans:Object.assign({},ans),f:['name','email','phone','yrs','tools','pf'].map(k=>g(k).value),
+ cv:g('cv').files[0]||null,vn:g('vn').files[0]||null,token:token,task:taskHtml,t0:t0,end:tEnd,timer:timer,a:g('ans').value,pastes:pastes,
+ entry:JSON.parse(JSON.stringify(entry)),resumeId:resumeId,voiceId:voiceId,upK:Object.assign({},upK)};W.back=true;clearTimeout(W.bt);W.bt=setTimeout(function(){W.back=false},3000)}
+window.__vaPop=function(){if(ignorePop){ignorePop=false;return}depth=Math.max(0,depth-1);snap();var c=cur(),go='none';
+ if(!sent&&c==='s-task'){go='form';toForm()}
+ else if(!sent&&c==='s-form'){if(busy){ensure(1);go='stay'}else if(running()){ensure(1);go='ask';ask(toRoles)}else{go='roles';toRoles()}}
+ W.s.go=go;W.s.d=depth};
+if(!window.__vaL){window.__vaL=1;HW.addEventListener('popstate',function(){window.__vaPop()})}
+document.getElementById('chg-f').onclick=function(){chg()};document.getElementById('chg-t').onclick=function(){chg()};
+document.getElementById('back-t').onclick=function(){if(!sent)toForm()};
+function err(m){document.getElementById('f-err').textContent=m}
+function resetBtn(b){busy=false;b.textContent=running()?'Back to work task':'Next: short work task'}
+var upK={};function fk(x){return x?[role,x.name,x.size,x.lastModified].join('|'):''}
+document.getElementById('to-task').onclick=function(){if(busy)return;var R=ROLES[role],m=[],btn=this;
+ if(Object.keys(ans).length<R.terms.length)m.push('Please answer every Yes or No.');
+ if(['name','email','phone','yrs','tools'].some(k=>!document.getElementById(k).value.trim()))m.push('Please fill in every field.');
+ else if(!/^\S+@\S+\.\S+$/.test(document.getElementById('email').value.trim()))m.push('Please check your email.');
+ var f=document.getElementById('cv').files[0];
+ if(!f)m.push('Please attach your resume.');else if(f.size>10*1024*1024)m.push('Resume is over 10 MB.');else if(!/\.(pdf|docx?)$/i.test(f.name))m.push('Please upload a PDF or Word file.');
+ var vf=document.getElementById('vn').files[0];
+ if(!vf)m.push('Please add your voice note.');else if(vf.size>10*1024*1024)m.push('Voice note is over 10 MB.');else if(!/\.(m4a|mp3|wav|ogg)$/i.test(vf.name))m.push('Please upload the voice note as m4a, mp3, wav or ogg.');
+ if(R.pf&&!/^https?:\/\/\S+\.\S+/.test(document.getElementById('pf').value))m.push('Please add a working portfolio link.');
+ err(m.join(' '));if(m.length)return;
+ busy=true;
+ var fail=function(e){resetBtn(btn);err(String(e.message||e).replace(/^Error:\s*/,''))};
+ function read(file,cb){var rd=new FileReader();rd.onload=function(){cb(String(rd.result).split(',')[1])};rd.onerror=function(){fail('We could not read that file. Please try again.')};rd.readAsDataURL(file)}
+ function upCv(next){if(resumeId&&upK.cv===fk(f))return next();btn.textContent='Uploading your resume...';
+  read(f,function(data){google.script.run.withSuccessHandler(function(r){resumeId=r.id;upK.cv=fk(f);next()}).withFailureHandler(fail).uploadResume(role,{name:f.name,type:f.type,data:data})})}
+ function upVn(next){if(voiceId&&upK.vn===fk(vf))return next();btn.textContent='Uploading your voice note...';
+  read(vf,function(vdata){google.script.run.withSuccessHandler(function(v){voiceId=v.id;upK.vn=fk(vf);next()}).withFailureHandler(fail).uploadVoice(role,{name:vf.name,type:vf.type,data:vdata})})}
+ upCv(function(){upVn(function(){resetBtn(btn);if(running()){goTask();return}gateTask()})})};
+// Start task: the task text is not in this page; the server sends it only now and starts the clock
+document.getElementById('gate-go').onclick=function(){var b=this;if(b.disabled||running())return;b.disabled=true;b.textContent='Starting...';document.getElementById('gate-err').textContent='';
+ google.script.run.withSuccessHandler(function(st){token=st.token;taskHtml=String(st.task||'');if(st.min)TMIN=Number(st.min)||TMIN;startTask(TMIN)})
+  .withFailureHandler(function(){b.disabled=false;b.textContent='Start task';document.getElementById('gate-err').textContent='Something went wrong. Please try again.'}).startTask(role)};
+document.getElementById('gate-back').onclick=function(){if(!running())toForm()};
+function startClock(end){clearInterval(timer);timer=setInterval(function(){var s=Math.max(0,Math.round((end-Date.now())/1000)),t=fmt(s);document.getElementById('clock').textContent=t;document.getElementById('f-clock').textContent=t;
+ if(s<=0){clearInterval(timer);if(cur()!=='s-task')show('s-task');finish(true)}},250)}
+function startTask(min){var R=ROLES[role];document.getElementById('t-step').textContent='Step 2 of 2 · '+R.n;document.getElementById('t-brief').innerHTML=taskHtml;unlock();
+ t0=Date.now();tEnd=t0+min*60000;sync();goTask();startClock(tEnd);setTimeout(function(){try{document.getElementById('ans').focus({preventScroll:true})}catch(e){}},360)}
+document.getElementById('ans').addEventListener('input',e=>{document.getElementById('wc').textContent=(e.target.value.trim().split(/\s+/).filter(Boolean).length)+' words'});
+document.getElementById('ans').addEventListener('paste',()=>pastes++);
+document.getElementById('submit').onclick=()=>{clearInterval(timer);finish(false)};
+function finish(auto){if(sent)return;sent=true;var b=document.getElementById('submit');b.textContent='Sending...';b.disabled=true;
+ var terms=[];for(var i=0;i<6;i++)terms.push(ans[i]);
+ var v=k=>document.getElementById(k).value.trim();
+ var payload={role:role,terms:terms,name:v('name'),email:v('email'),phone:v('phone'),years:v('yrs'),tools:v('tools'),portfolio:ROLES[role].pf?v('pf'):'',
+  resumeId:resumeId,voiceId:voiceId,token:token,answer:document.getElementById('ans').value,auto:auto,pastes:pastes,
+  entry:{tools:{pastes:entry.tools.pastes,secs:entry.tools.secs},answer:{pastes:entry.answer.pastes,secs:entry.answer.secs}}};
+ var tries=0;(function go(){google.script.run
+  .withSuccessHandler(function(r){window.RESULT=r;document.getElementById('d-name').textContent=payload.name.split(' ')[0];demoResult(payload);show('s-done')})
+  .withFailureHandler(function(){if(++tries<3)return setTimeout(go,2000);b.disabled=false;sent=false;b.textContent='Submit application';alert('We could not send your application. Please press Submit again.')})
+  .submitApplication(payload)})()}
+// Sites redraws the app after Back: put the details back (form fields, files, answers, running task)
+(function(){if(!W.back||!W.s||sent)return;W.back=false;var s=W.s,g=k=>document.getElementById(k);if(s.scr!=='s-form'&&s.scr!=='s-task')return;
+ clearInterval(s.timer);ans=s.ans;pick(s.role,true);['name','email','phone','yrs','tools','pf'].forEach((k,i)=>g(k).value=s.f[i]);
+ [['cv',s.cv],['vn',s.vn]].forEach(x=>{if(!x[1])return;try{var d=new DataTransfer();d.items.add(x[1]);g(x[0]).files=d.files}catch(e){}});
+ token=s.token;resumeId=s.resumeId;voiceId=s.voiceId;pastes=s.pastes;Object.assign(entry.tools,s.entry.tools);Object.assign(entry.answer,s.entry.answer);upK=s.upK||{};depth=s.d||0;
+ if(s.token){var R=ROLES[role];g('t-step').textContent='Step 2 of 2 · '+R.n;taskHtml=s.task||'';g('t-brief').innerHTML=taskHtml;unlock();
+  g('ans').value=s.a;g('wc').textContent=(s.a.trim().split(/\s+/).filter(Boolean).length)+' words';t0=s.t0;tEnd=s.end;startClock(s.end)}
+ if(s.go==='form'){toForm();return}
+ if(s.go==='ask'||s.go==='stay'){ensure(1);toForm();if(s.go==='ask')ask(toRoles);return}
+ sync()})();
+if(!running())lock();
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function demoResult(p){var used=Math.max(0,Math.round((Date.now()-t0)/1000)),words=p.answer.trim().split(/\s+/).filter(Boolean).length;
+ var rows=[['Role',ROLES[p.role].n],['Yes or No basics','All 6 answered Yes'],['Resume and voice note','Both attached (sample files)'],
+  ['Task time used',fmt(Math.min(used,TMIN*60))+' of '+fmt(TMIN*60)+(p.auto?' (sent when the timer hit 0)':'')],['Answer length',words+' words'],
+  ['Pastes into the answer',String(p.entry.answer.pastes)],['Typing time on the answer',p.entry.answer.secs+' s']];
+ document.getElementById('d-res').innerHTML='<b>Demo result: what the hiring team would see</b><table>'+rows.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>'}).join('')+'</table><div class="note">In the real site this goes to a private review sheet, AI adds a short first read, and a person decides. In this demo nothing left your browser.</div>'}
+document.getElementById('d-again').onclick=function(){location.reload()};
+// Demo helper: fill Step 1 with sample answers and tiny sample files so the flow can be tried in a minute
+document.getElementById('demo-fill').onclick=function(){var g=k=>document.getElementById(k);
+ document.querySelectorAll('#terms .tq').forEach(function(q,i){ans[i]='y';q.querySelectorAll('.yn button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='y')})});
+ g('name').value='Sam Rivera';g('email').value='sam.rivera@example.com';g('phone').value='+1 555 0100';g('yrs').value='3';
+ g('tools').value=g('tools').placeholder.replace(/^e\.g\.\s*/,'');if(ROLES[role].pf)g('pf').value='https://example.com/portfolio';
+ try{var d=new DataTransfer();d.items.add(new File(['Sample resume'],'sample-resume.pdf',{type:'application/pdf',lastModified:1}));g('cv').files=d.files;
+  var v=new DataTransfer();v.items.add(new File(['Sample voice note'],'sample-voice-note.m4a',{type:'audio/mp4',lastModified:1}));g('vn').files=v.files}catch(e){}
+ err('');this.textContent='Sample answers filled. Press Next below.'};
+// first paint: header and body appear together, skeleton fades, cards assemble
+requestAnimationFrame(function(){document.getElementById('app').classList.add('ready');setTimeout(function(){document.getElementById('app').classList.remove('boot')},700)});
+</script></body></html>
